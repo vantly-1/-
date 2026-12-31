@@ -11,6 +11,8 @@ html,body{height:100%}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei","Noto Sans Thai",sans-serif;display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #1b6fd8;outline-offset:2px}
+#now{flex:none;display:block;width:100%;text-align:left;background:#fff1b8;color:#3d2c00;padding:6px 16px;line-height:1.35}
+#now b{display:block;font-size:16px}#now span{display:block;font-size:15px}#now i{font-style:normal;font-weight:700;white-space:nowrap;margin-right:.4em}
 header{background:var(--c);color:#fff;padding:10px 16px 0}
 h1{margin:0;font-size:19px;line-height:1.25;font-weight:700}
 #lang{display:flex;gap:6px;margin:8px 0}
@@ -63,8 +65,10 @@ main>section{flex:1;min-height:0;display:flex;flex-direction:column}
 .end{text-align:center;padding:24px 0}.end strong{display:block;font-size:64px;line-height:1.2;color:var(--c)}
 .none{padding:40px 24px;text-align:center;font-size:18px;flex:1 0 100%;align-self:center;grid-column:1/-1}
 @media(min-width:760px){.s{display:grid;grid-template-columns:minmax(0,440px) minmax(0,400px);grid-auto-rows:min-content;column-gap:36px;align-content:center;justify-content:center;text-align:left}.s img{grid-row:1/4;width:100%}#bar{max-width:640px;width:100%;margin:auto}}
+@media(max-height:720px){h1{display:none}#lang{margin-top:0}.s{padding:4px 16px;gap:2px}.s img{min-height:70px}}
 @media(max-height:560px) and (min-width:560px){header{display:flex;gap:12px;align-items:center;padding-block:4px}h1{display:none}#lang,#tabs{flex:1;margin:0}}
 </style></head><body data-l="0">
+<button id="now" type="button"><b></b><span></span></button>
 <header><h1 id="ti">工廠中文字卡</h1>
 <div id="lang"><button aria-pressed="true">Indonesia</button><button lang="th">ไทย</button><button lang="vi">Tiếng Việt</button></div>
 <div id="tabs" role="tablist"><button role="tab"></button><button role="tab"></button><button role="tab"></button></div></header>
@@ -215,10 +219,13 @@ const CARDS=[
 // 學習順序（字卡編號）：生活用語、安全、用具、機台、製造工序、烤漆工序、不良原因；每兩週一課，一課 5 個
 const GROUP=[[25,28,26,27,31,29,30,32,33,34,35,36,51,109,110,37,38,39,52,112],[43,44,45,99,104,101,103,102,100,13,21,105,106,107,108],[1,2,129,130,46,131,132,3,4,22,23,24,16,17,18,15,48,14,47,40],[41,42,111,6,7,8,10,9,5,11,12,19,20],[53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78],[79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98],[49,50,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128]];
 const SEQ=[].concat(...GROUP).map(n=>n-1),PER=5,LES=Math.ceil(SEQ.length/PER);
+// 第 1 期開始日（年,月-1,日），與 Excel「學習進度」B2 相同；每期 14 天
+const START=[2027,0,4],day=k=>new Date(START[0],START[1],START[2]+k);
+const due=()=>{const n=new Date();return Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(...START))/864e5/14)};
 const TX=[
-{t:'Bahasa Mandarin di pabrik',tab:['Belajar','Daftar','Kuis'],play:'Dengar',slow:'Pelan',prev:'Sebelumnya',next:'Berikutnya',star:'Kata sulit',les:'Pelajaran',wk:'Minggu',cat:['5 kata / 2 minggu','Sehari-hari','Keselamatan','Alat & perlengkapan','Mesin','Proses produksi','Proses cat','Cacat produk','Semua'],q:'Dengar, lalu pilih gambarnya',ok:'Benar!',no:'Salah. Jawabannya:',again:'Main lagi',score:'Nilai',empty:'Belum ada kartu. Tekan ★ di kartu yang sulit.'},
-{t:'ภาษาจีนในโรงงาน',tab:['เรียน','รายการ','ทดสอบ'],play:'ฟัง',slow:'ช้า',prev:'ก่อนหน้า',next:'ถัดไป',star:'คำที่ยาก',les:'บทที่',wk:'สัปดาห์ที่',cat:['5 คำ / 2 สัปดาห์','ชีวิตประจำวัน','ความปลอดภัย','เครื่องมือและอุปกรณ์','เครื่องจักร','ขั้นตอนการผลิต','ขั้นตอนพ่นสี','ของเสีย','ทั้งหมด'],q:'ฟัง แล้วเลือกรูปที่ถูกต้อง',ok:'ถูกต้อง!',no:'ผิด คำตอบคือ',again:'เล่นอีกครั้ง',score:'คะแนน',empty:'ยังไม่มีการ์ด กด ★ ที่การ์ดที่ยาก'},
-{t:'Tiếng Trung trong nhà máy',tab:['Học','Danh sách','Trắc nghiệm'],play:'Nghe',slow:'Chậm',prev:'Trước',next:'Tiếp',star:'Từ khó',les:'Bài',wk:'Tuần',cat:['5 từ / 2 tuần','Sinh hoạt','An toàn','Dụng cụ','Máy móc','Công đoạn sản xuất','Công đoạn sơn','Lỗi sản phẩm','Tất cả'],q:'Nghe rồi chọn hình đúng',ok:'Đúng rồi!',no:'Sai. Đáp án là:',again:'Làm lại',score:'Điểm',empty:'Chưa có thẻ nào. Bấm ★ ở thẻ khó.'}];
+{t:'Bahasa Mandarin di pabrik',tab:['Belajar','Daftar','Kuis'],play:'Dengar',slow:'Pelan',prev:'Sebelumnya',next:'Berikutnya',star:'Kata sulit',les:'Pelajaran',loc:'id-ID',need:n=>`Harus hafal ${n} kata ini:`,from:'Mulai',fin:'Semua pelajaran selesai. Silakan ulangi lagi.',wk:'Minggu',cat:['5 kata / 2 minggu','Sehari-hari','Keselamatan','Alat & perlengkapan','Mesin','Proses produksi','Proses cat','Cacat produk','Semua'],q:'Dengar, lalu pilih gambarnya',ok:'Benar!',no:'Salah. Jawabannya:',again:'Main lagi',score:'Nilai',empty:'Belum ada kartu. Tekan ★ di kartu yang sulit.'},
+{t:'ภาษาจีนในโรงงาน',tab:['เรียน','รายการ','ทดสอบ'],play:'ฟัง',slow:'ช้า',prev:'ก่อนหน้า',next:'ถัดไป',star:'คำที่ยาก',les:'บทที่',loc:'th-TH-u-ca-gregory',need:n=>`ต้องจำ ${n} คำนี้:`,from:'เริ่ม',fin:'เรียนครบทุกบทแล้ว กรุณาทบทวนอีกครั้ง',wk:'สัปดาห์ที่',cat:['5 คำ / 2 สัปดาห์','ชีวิตประจำวัน','ความปลอดภัย','เครื่องมือและอุปกรณ์','เครื่องจักร','ขั้นตอนการผลิต','ขั้นตอนพ่นสี','ของเสีย','ทั้งหมด'],q:'ฟัง แล้วเลือกรูปที่ถูกต้อง',ok:'ถูกต้อง!',no:'ผิด คำตอบคือ',again:'เล่นอีกครั้ง',score:'คะแนน',empty:'ยังไม่มีการ์ด กด ★ ที่การ์ดที่ยาก'},
+{t:'Tiếng Trung trong nhà máy',tab:['Học','Danh sách','Trắc nghiệm'],play:'Nghe',slow:'Chậm',prev:'Trước',next:'Tiếp',star:'Từ khó',les:'Bài',loc:'vi-VN',need:n=>`Cần thuộc ${n} từ này:`,from:'Bắt đầu',fin:'Đã học hết các bài. Hãy ôn lại.',wk:'Tuần',cat:['5 từ / 2 tuần','Sinh hoạt','An toàn','Dụng cụ','Máy móc','Công đoạn sản xuất','Công đoạn sơn','Lỗi sản phẩm','Tất cả'],q:'Nghe rồi chọn hình đúng',ok:'Đúng rồi!',no:'Sai. Đáp án là:',again:'Làm lại',score:'Điểm',empty:'Chưa có thẻ nào. Bấm ★ ở thẻ khó.'}];
 const LC=['id','th','vi'],$=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('fc_'+k));return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('fc_'+k,JSON.stringify(v))}catch(e){}}};
 let L=store.get('lang',(navigator.language||'').startsWith('th')?1:(navigator.language||'').startsWith('vi')?2:0),cat=store.get('cat2',0),les=store.get('les',0),tab=0,pos=0,stars=new Set(store.get('stars',[])),deck=[],Q=null,touched=false;
@@ -237,7 +244,15 @@ const zh=w=>`<div class="zh ${w.length>4?'x':w.length>3?'m':''}" lang="zh-Hant">
 const pr=i=>`<div class="p" lang="${LC[L]}">${CARDS[i].p[L].split(/ {2,}/).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
 const pick=()=>cat<0?[...stars].sort((a,b)=>a-b):cat===0?SEQ.slice(les*PER,les*PER+PER):cat>GROUP.length?SEQ:GROUP[cat-1].map(n=>n-1);
 const none=()=>`<p class="none">${TX[L].empty}</p>`;
-function chrome(){const t=TX[L];document.body.dataset.l=L;document.documentElement.lang=LC[L];$('ti').textContent=t.t;
+// 最上面的進度提示：依今天日期顯示這一期要學的詞，點一下就到那一期
+function note(){const t=TX[L],d=due(),k=Math.max(0,d),b=$('now').firstElementChild,s=$('now').lastElementChild,f=(x,y)=>{try{return x.toLocaleDateString(t.loc,y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'})}catch(e){return x.getDate()+'/'+(x.getMonth()+1)}};
+ if(k>=LES){b.textContent=t.fin;s.textContent='';return}
+ const w=SEQ.slice(k*PER,k*PER+PER);b.textContent=(d<0?t.from+' '+f(day(0),1):f(day(k*14))+' – '+f(day(k*14+13)))+' · '+t.les+' '+(k+1)+' / '+LES;
+ s.innerHTML=esc(t.need(w.length))+'<br>'+w.map(i=>`<i lang="zh-Hant">${esc(CARDS[i].w)}</i>`).join(' ')}
+// 進入新的一期時，自動換到那一期（同一期只換一次，之後員工可自己翻別期）
+let last=store.get('due',-1);
+function advance(){const k=Math.min(due(),LES-1);if(k<0||last===k)return false;last=k;store.set('due',k);cat=0;les=k;pos=0;keep();return true}
+function chrome(){note();const t=TX[L];document.body.dataset.l=L;document.documentElement.lang=LC[L];$('ti').textContent=t.t;
  [...$('lang').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===L));
  [...$('tabs').children].forEach((b,i)=>{b.textContent=t.tab[i];b.setAttribute('aria-selected',i===tab)});
  $('cats').innerHTML=t.cat.map((x,i)=>`<button data-c="${i}" aria-pressed="${i===cat}">${esc(x)}</button>`).join('')+`<button data-c="-1" aria-pressed="${cat<0}">★ ${t.star} (${stars.size})</button>`;
@@ -278,7 +293,9 @@ $('list').onclick=e=>{const b=e.target.closest('.it');if(!b)return;const o=docum
 $('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='re')return start();if(b.id==='nx'){Q.n++;return ask()}const a=Q.q[Q.n];if(b.id==='hear')return say(a);
  if(Q.done)return say(+b.dataset.i);Q.done=true;Q.pick=+b.dataset.i;if(Q.pick===a)Q.ok++;else{stars.add(a);keep();const x=$('cats').scrollLeft;chrome();$('cats').scrollLeft=x}draw();say(a);$('nx').scrollIntoView(false)};
 addEventListener('keydown',e=>{if(tab===0&&e.key==='ArrowRight'){e.preventDefault();step(1)}if(tab===0&&e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
-show();
+advance();show();
+$('now').onclick=()=>{cat=0;tab=0;lesson(Math.min(LES-1,Math.max(0,due())));$('cats').scrollLeft=0};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(advance()){Q=null;show()}else note()}});
 addEventListener('resize',()=>{if(tab===0)jump(pos)});requestAnimationFrame(()=>{if(tab===0)jump(pos)});
 }
 </script></body></html>
